@@ -1,4 +1,3 @@
-```cpp
 #pragma once
 
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -14,35 +13,34 @@ public:
     ~SprayFXAudioProcessor() override = default;
 
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
-    void releaseResources() override {}
+    void releaseResources() override;
 
     bool isBusesLayoutSupported(const BusesLayout& layouts) const override;
 
     void processBlock(
-        juce::AudioBuffer<float>&,
-        juce::MidiBuffer&
-    ) override;
+        juce::AudioBuffer<float>& buffer,
+        juce::MidiBuffer& midiMessages) override;
 
     juce::AudioProcessorEditor* createEditor() override;
-    bool hasEditor() const override { return true; }
+    bool hasEditor() const override;
 
-    const juce::String getName() const override { return "SprayFX"; }
+    const juce::String getName() const override;
 
-    bool acceptsMidi() const override { return false; }
-    bool producesMidi() const override { return false; }
-    bool isMidiEffect() const override { return false; }
+    bool acceptsMidi() const override;
+    bool producesMidi() const override;
+    bool isMidiEffect() const override;
 
-    double getTailLengthSeconds() const override { return 8.0; }
+    double getTailLengthSeconds() const override;
 
-    int getNumPrograms() override { return 1; }
-    int getCurrentProgram() override { return 0; }
-    void setCurrentProgram(int) override {}
+    int getNumPrograms() override;
+    int getCurrentProgram() override;
+    void setCurrentProgram(int index) override;
 
-    const juce::String getProgramName(int) override { return {}; }
-    void changeProgramName(int, const juce::String&) override {}
+    const juce::String getProgramName(int index) override;
+    void changeProgramName(int index, const juce::String& newName) override;
 
-    void getStateInformation(juce::MemoryBlock&) override;
-    void setStateInformation(const void*, int) override;
+    void getStateInformation(juce::MemoryBlock& destData) override;
+    void setStateInformation(const void* data, int sizeInBytes) override;
 
     juce::AudioProcessorValueTreeState parameters;
 
@@ -53,7 +51,8 @@ public:
     float getWaveformSample(int index) const noexcept;
 
 private:
-    // CORREÇÃO: usar juce::Reverb
+    float readParam(const char* parameterID) const noexcept;
+
     juce::Reverb reverb;
     juce::Reverb::Parameters reverbParams;
 
@@ -65,12 +64,11 @@ private:
     std::array<std::atomic<float>, 128> waveform {};
     std::atomic<int> waveformWrite { 0 };
 
-    juce::Random random;
+    std::array<float, 2> filterState { 0.0f, 0.0f };
+    std::array<float, 2> heldSample { 0.0f, 0.0f };
 
-    float readParam(const char* id) const noexcept;
+    int holdCounter = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(
-        SprayFXAudioProcessor
-    )
+        SprayFXAudioProcessor)
 };
-```
